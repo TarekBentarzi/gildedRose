@@ -1,86 +1,43 @@
 package fr.insee.kata.gildedrose;
 
-class GildedRose {
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Refactoring SOLID & Design Patterns :
+ * - SRP : chaque stratégie gère un type d'item
+ * - OCP : ajout facile de nouveaux types
+ * - Strategy : délégation de la logique de mise à jour
+ */
+public class GildedRose {
 
     Item[] items;
+    private final Map<String, UpdateStrategy> strategies = new HashMap<>();
+    private final UpdateStrategy defaultStrategy = new NormalItemUpdateStrategy();
 
     public GildedRose(Item[] items) {
         this.items = items;
+        // Enregistrement des stratégies pour chaque type d'item
+        strategies.put("Aged Brie", new AgedBrieUpdateStrategy());
+        strategies.put("Backstage passes to a TAFKAL80ETC concert", new BackstagePassUpdateStrategy());
+        strategies.put("Sulfuras, Hand of Ragnaros", new SulfurasUpdateStrategy());
     }
 
+    /**
+     * Pour chaque item, on délègue la mise à jour à la stratégie appropriée.
+     * Cela applique le pattern Strategy et le principe OCP.
+     */
     public void updateQuality() {
         for (Item item : items) {
-            updateItemQuality(item);
+            getStrategy(item).update(item);
         }
     }
 
-    private void updateItemQuality(Item item) {
-        if (isSulfuras(item)) {
-            return;
-        }
-
-        if (isAgedBrie(item)) {
-            updateAgedBrie(item);
-        } else if (isBackstagePass(item)) {
-            updateBackstagePass(item);
-        } else {
-            updateNormalItem(item);
-        }
-
-        item.sellIn--;
-
-        if (item.sellIn < 0) {
-            handleExpiredItem(item);
-        }
-    }
-
-    private boolean isAgedBrie(Item item) {
-        return "Aged Brie".equals(item.name);
-    }
-
-    private boolean isBackstagePass(Item item) {
-        return "Backstage passes to a TAFKAL80ETC concert".equals(item.name);
-    }
-
-    private boolean isSulfuras(Item item) {
-        return "Sulfuras, Hand of Ragnaros".equals(item.name);
-    }
-
-    private void updateAgedBrie(Item item) {
-        if (item.quality < 50) {
-            item.quality++;
-        }
-    }
-
-    private void updateBackstagePass(Item item) {
-        if (item.quality < 50) {
-            item.quality++;
-            if (item.sellIn < 11 && item.quality < 50) {
-                item.quality++;
-            }
-            if (item.sellIn < 6 && item.quality < 50) {
-                item.quality++;
-            }
-        }
-    }
-
-    private void updateNormalItem(Item item) {
-        if (item.quality > 0) {
-            item.quality--;
-        }
-    }
-
-    private void handleExpiredItem(Item item) {
-        if (isAgedBrie(item)) {
-            if (item.quality < 50) {
-                item.quality++;
-            }
-        } else if (isBackstagePass(item)) {
-            item.quality = 0;
-        } else {
-            if (item.quality > 0) {
-                item.quality--;
-            }
-        }
+    /**
+     * Sélectionne la stratégie selon le nom de l'item.
+     * Si aucune stratégie spécifique, utilise la stratégie par défaut.
+     */
+    private UpdateStrategy getStrategy(Item item) {
+        return strategies.getOrDefault(item.name, defaultStrategy);
     }
 }
