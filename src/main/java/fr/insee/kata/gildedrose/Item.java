@@ -1,11 +1,14 @@
 package fr.insee.kata.gildedrose;
 
+/**
+ * Représente un item du stock Gilded Rose.
+ *
+ * Couche DOMAINE (module 5) : entité métier.
+ */
 public class Item {
 
     public String name;
-
     public int sellIn;
-
     public int quality;
 
     public Item(String name, int sellIn, int quality) {
